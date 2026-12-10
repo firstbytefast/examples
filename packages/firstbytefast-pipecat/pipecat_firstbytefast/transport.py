@@ -4,13 +4,13 @@ Drop-in replacement for Pipecat's Daily / SmallWebRTC / websocket transports:
 your pipeline (`transport.input() … transport.output()`), services, and event
 handlers stay exactly as the Pipecat quickstart wrote them — the audio just
 rides TeleQuick's QUIC media plane, with the phone call routed to you by the
-engine (see ``telequick_agents``).
+engine (see ``firstbytefast_agents``).
 
-    transport = TeleQuickTransport(call)          # call: telequick_agents.Call
+    transport = FirstByteFastTransport(call)          # call: firstbytefast_agents.Call
     pipeline = Pipeline([transport.input(), stt, …, tts, transport.output()])
 
 Events: ``on_client_connected`` / ``on_client_disconnected`` fire with the
-:class:`telequick_agents.Call` as the client argument.
+:class:`firstbytefast_agents.Call` as the client argument.
 """
 
 from __future__ import annotations
@@ -31,13 +31,13 @@ from pipecat.transports.base_input import BaseInputTransport
 from pipecat.transports.base_output import BaseOutputTransport
 from pipecat.transports.base_transport import BaseTransport, TransportParams
 
-from telequick_agents import Call
+from firstbytefast_agents import Call
 
 
-class TeleQuickInputTransport(BaseInputTransport):
+class FirstByteFastInputTransport(BaseInputTransport):
     """Caller audio (engine → agent) pushed downstream as 20 ms pcm16 frames."""
 
-    def __init__(self, transport: "TeleQuickTransport", call: Call,
+    def __init__(self, transport: "FirstByteFastTransport", call: Call,
                  params: TransportParams, **kwargs):
         super().__init__(params, **kwargs)
         self._transport = transport
@@ -91,10 +91,10 @@ class TeleQuickInputTransport(BaseInputTransport):
         await self._transport.cleanup()
 
 
-class TeleQuickOutputTransport(BaseOutputTransport):
+class FirstByteFastOutputTransport(BaseOutputTransport):
     """Agent audio (agent → engine): paced onto the wire as 20 ms datagrams."""
 
-    def __init__(self, transport: "TeleQuickTransport", call: Call,
+    def __init__(self, transport: "FirstByteFastTransport", call: Call,
                  params: TransportParams, **kwargs):
         super().__init__(params, **kwargs)
         self._transport = transport
@@ -126,7 +126,7 @@ class TeleQuickOutputTransport(BaseOutputTransport):
         await self._transport.cleanup()
 
 
-class TeleQuickTransport(BaseTransport):
+class FirstByteFastTransport(BaseTransport):
     """One Pipecat transport per phone call.
 
     ``params`` defaults to 8 kHz mono in/out (the PSTN wire rate) with audio
@@ -143,8 +143,8 @@ class TeleQuickTransport(BaseTransport):
         params.audio_out_sample_rate = params.audio_out_sample_rate or call.sample_rate
         self._call = call
         self._params = params
-        self._input = TeleQuickInputTransport(self, call, params, name=self._input_name)
-        self._output = TeleQuickOutputTransport(self, call, params, name=self._output_name)
+        self._input = FirstByteFastInputTransport(self, call, params, name=self._input_name)
+        self._output = FirstByteFastOutputTransport(self, call, params, name=self._output_name)
 
         self._register_event_handler("on_client_connected")
         self._register_event_handler("on_client_disconnected")

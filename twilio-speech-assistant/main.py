@@ -24,8 +24,8 @@ import os
 import websockets
 from dotenv import load_dotenv
 
-from telequick_agents import AgentConfig, Call, run
-from telequick_agents.g711 import pcm_to_ulaw, ulaw_to_pcm
+from firstbytefast_agents import AgentConfig, Call, run
+from firstbytefast_agents.g711 import pcm_to_ulaw, ulaw_to_pcm
 
 load_dotenv()
 

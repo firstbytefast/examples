@@ -7,7 +7,7 @@ A drop-in port of [VapiAI/server-side-example-python-flask](https://github.com/V
 | Vapi concept | TeleQuick equivalent |
 | --- | --- |
 | Assistant | Voice agent, created in the console UI (there is no key-authenticated create operation today) |
-| Server URL + `x-vapi-secret` | Unified webhook endpoint (`webhooks.create`), HMAC-signed deliveries verified with `telequick_agents.webhooks.verify_signature` |
+| Server URL + `x-vapi-secret` | Unified webhook endpoint (`webhooks.create`), HMAC-signed deliveries verified with `firstbytefast_agents.webhooks.verify_signature` |
 | Custom functions (`function-call` messages) | HTTP agent tools (`admin.upsertAgentTool`, `kind: 'http'`) — the platform POSTs tool arguments straight to your Flask routes |
 | `status-update` server messages | `voice.call.started` / `answered` / `ended` / `failed` / `transferred` events |
 | `end-of-call-report` | `voice.cdr.created` (CDR) + `voice.transcript.ready` (transcript), plus `voice.recording.ready` |

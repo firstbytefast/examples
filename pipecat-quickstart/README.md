@@ -8,9 +8,9 @@ same services, same event handlers — the transport is the only swap.
 
 | Upstream (`bot.py`) | This repo |
 | --- | --- |
-| `create_transport(runner_args, …)` picks Daily / SmallWebRTC | `TeleQuickTransport(call)` per engine-routed phone call |
+| `create_transport(runner_args, …)` picks Daily / SmallWebRTC | `FirstByteFastTransport(call)` per engine-routed phone call |
 | `main()` dev runner serves a browser page | `run_pipecat_worker(run_bot, AgentConfig.from_env())` registers over one outbound QUIC session and waits for calls |
-| `on_client_connected` gets a WebRTC client | gets the `telequick_agents.Call` (ANI in `call.caller_number`) |
+| `on_client_connected` gets a WebRTC client | gets the `firstbytefast_agents.Call` (ANI in `call.caller_number`) |
 | everything else | **unchanged** |
 
 ## Run it

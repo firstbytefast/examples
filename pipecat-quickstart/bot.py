@@ -2,7 +2,7 @@
 
 This is pipecat-ai/pipecat-quickstart's ``bot.py`` with ONE change: instead of
 the browser WebRTC/Daily transport, each engine-routed phone call gets a
-``TeleQuickTransport``. The pipeline, services, aggregators, and event
+``FirstByteFastTransport``. The pipeline, services, aggregators, and event
 handlers are the upstream file's, verbatim.
 
 Required AI services (same as upstream):
@@ -37,13 +37,13 @@ from pipecat.services.cartesia.tts import CartesiaTTSService
 from pipecat.services.deepgram.stt import DeepgramSTTService
 from pipecat.services.openai.llm import OpenAILLMService
 
-from pipecat_telequick import TeleQuickTransport, run_pipecat_worker
-from telequick_agents import AgentConfig, Call
+from pipecat_firstbytefast import FirstByteFastTransport, run_pipecat_worker
+from firstbytefast_agents import AgentConfig, Call
 
 load_dotenv(override=True)
 
 
-async def run_bot(transport: TeleQuickTransport, call: Call):
+async def run_bot(transport: FirstByteFastTransport, call: Call):
     logger.info(f"Starting bot for call from {call.caller_number}")
 
     stt = DeepgramSTTService(api_key=os.getenv("DEEPGRAM_API_KEY"))

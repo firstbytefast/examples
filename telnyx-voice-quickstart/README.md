@@ -23,7 +23,7 @@ as unified lifecycle notifications, not control flow.
 | `client.calls.actions.hangup(ccid)` | return from the handler; for other calls: `voice.calls.hangup {orgId, sid}` |
 | `call_sessions[ccid]` state machine | local variables in one coroutine per call |
 | Call Control webhook URL (drives the call) | unified `voice.*` webhooks (observability): `webhook_server.py` + `provision_webhook.py` |
-| webhook signature (`telnyx-signature-ed25519`) | `X-Clutchcall-Signature` + `telequick_agents.webhooks.verify_signature` |
+| webhook signature (`telnyx-signature-ed25519`) | `X-Clutchcall-Signature` + `firstbytefast_agents.webhooks.verify_signature` |
 | `from` / `to` in webhook payload | `call.caller_number` / `call.called_number` |
 
 ## Files

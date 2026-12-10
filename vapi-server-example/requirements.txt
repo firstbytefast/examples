@@ -1,4 +1,3 @@
---extra-index-url https://artifacts.clutchcall.dev/pip/simple/
-telequick-agents>=0.1.0
+firstbytefast-agents>=0.3.0
 flask
 python-dotenv

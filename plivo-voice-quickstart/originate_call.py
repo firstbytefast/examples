@@ -18,7 +18,7 @@ call to that external agent (e.g. the ``greet_caller.py`` worker).
 import argparse
 import os
 
-from telequick_agents.api import TeleQuickAPI
+from firstbytefast_agents.api import TeleQuickAPI
 
 
 def main() -> None:

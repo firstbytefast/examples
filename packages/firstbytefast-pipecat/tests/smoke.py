@@ -14,11 +14,11 @@ from pipecat.pipeline.runner import PipelineRunner
 from pipecat.pipeline.task import PipelineParams, PipelineTask
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 
-from pipecat_telequick import TeleQuickTransport
-from telequick_agents import wire
-from telequick_agents.agent import Call
-from telequick_agents.transport import WebTransportConfig, WebTransportSession
-from telequick_agents.types import JobAssign
+from pipecat_firstbytefast import FirstByteFastTransport
+from firstbytefast_agents import wire
+from firstbytefast_agents.agent import Call
+from firstbytefast_agents.transport import WebTransportConfig, WebTransportSession
+from firstbytefast_agents.types import JobAssign
 
 
 class EchoProcessor(FrameProcessor):
@@ -47,7 +47,7 @@ async def main() -> None:
     sess = WebTransportSession(cfg, send_datagram=dgs.append, send_stream=ctrl.append)
     call = Call(JobAssign(call_id=1, caller_number="+15550001111"), sess)
 
-    transport = TeleQuickTransport(call)
+    transport = FirstByteFastTransport(call)
     events = []
 
     @transport.event_handler("on_client_connected")
