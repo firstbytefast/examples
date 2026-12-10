@@ -1,16 +1,16 @@
 """Pipecat on TeleQuick transport — unmodified pipelines, our wire."""
 
 from .transport import (
-    TeleQuickInputTransport,
-    TeleQuickOutputTransport,
-    TeleQuickTransport,
+    FirstByteFastInputTransport,
+    FirstByteFastOutputTransport,
+    FirstByteFastTransport,
 )
 from .worker import run_pipecat_worker
 
 __all__ = [
-    "TeleQuickInputTransport",
-    "TeleQuickOutputTransport",
-    "TeleQuickTransport",
+    "FirstByteFastInputTransport",
+    "FirstByteFastOutputTransport",
+    "FirstByteFastTransport",
     "run_pipecat_worker",
 ]
 

@@ -15,7 +15,7 @@ TELEQUICK_WEBHOOK_SECRET for webhook_server.py.
 import argparse
 import os
 
-from telequick_agents.api import TeleQuickAPI
+from firstbytefast_agents.api import TeleQuickAPI
 
 DEFAULT_EVENTS = [
     "voice.call.started",

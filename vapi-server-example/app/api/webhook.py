@@ -2,7 +2,7 @@ import logging
 import os
 
 from flask import Blueprint, jsonify, request
-from telequick_agents.webhooks import (
+from firstbytefast_agents.webhooks import (
     DELIVERY_HEADER,
     EVENT_HEADER,
     SIGNATURE_HEADER,

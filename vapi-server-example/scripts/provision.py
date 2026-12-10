@@ -21,7 +21,7 @@ try:
 except ImportError:
     pass
 
-from telequick_agents.api import TeleQuickAPI
+from firstbytefast_agents.api import TeleQuickAPI
 
 WEBHOOK_EVENTS = [
     "voice.call.started",

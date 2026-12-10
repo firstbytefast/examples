@@ -15,7 +15,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from telequick_agents.webhooks import (
+from firstbytefast_agents.webhooks import (
     DELIVERY_HEADER,
     EVENT_HEADER,
     SIGNATURE_HEADER,

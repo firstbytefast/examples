@@ -14,7 +14,7 @@ import asyncio
 import math
 from pathlib import Path
 
-from telequick_agents import AgentConfig, Call, run
+from firstbytefast_agents import AgentConfig, Call, run
 
 GREETING_WAV = Path(__file__).with_name("greeting.wav")
 SAMPLE_RATE = 8000  # PSTN legs are 8 kHz

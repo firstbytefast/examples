@@ -7,7 +7,7 @@ shape stay recognizable, so migrating means a diff, not a rewrite.
 
 | Starter | Upstream it ports | The swap |
 | --- | --- | --- |
-| [`pipecat-quickstart/`](pipecat-quickstart/) | pipecat-ai/pipecat-quickstart | `create_transport(...)` → `TeleQuickTransport(call)`; browser tab → phone call |
+| [`pipecat-quickstart/`](pipecat-quickstart/) | pipecat-ai/pipecat-quickstart | `create_transport(...)` → `FirstByteFastTransport(call)`; browser tab → phone call |
 | [`twilio-speech-assistant/`](twilio-speech-assistant/) | twilio-samples/speech-assistant-openai-realtime-api-python | TwiML + Media Streams WS → external-agent `Call` (same OpenAI Realtime bridge) |
 | [`vapi-server-example/`](vapi-server-example/) | VapiAI/server-side-example-python-flask | Vapi server webhooks + custom functions → unified webhooks + HTTP agent tools |
 | [`plivo-voice-quickstart/`](plivo-voice-quickstart/) | plivo/plivo-examples-python (voice) | XML answer-URL (`<Speak>`) → agent audio; REST originate → `voice.calls.originate` |
@@ -19,29 +19,25 @@ A LiveKit Agents port also exists — `livekit-plugins-clutchcall` /
 
 ## The seam
 
-All starters use two packages from `packages/` (published to
-`https://artifacts.clutchcall.dev/pip/simple/`):
+All starters use two packages:
 
-- **`telequick-agents`** — external-agent SDK. Your process dials ONE outbound
+- **`firstbytefast-agents`** — external-agent SDK (source: [firstbytefast/agents](https://github.com/firstbytefast/agents)). Your process dials ONE outbound
   QUIC/WebTransport session, authenticates with a media app key/secret, and
   handles each routed call: `call.audio()` (20 ms pcm16 @ 8 kHz),
   `send_audio`, `clear` (barge-in), `send_transcript`, ANI/DNIS/trunk, and the
   agent's resource `tags`. Plus `TeleQuickAPI` (management ops with an `mpk_`
   key) and webhook signature verification. One SDK, one directory per
-  language under `packages/telequick-agents/`: `python/` (pip
-  `telequick-agents`), `typescript/` (npm `@telequick/agents`), `go/`
-  (`github.com/telequick/agents`), `rust/` (crate `telequick-agents`) — same
+  language in that repo: `python/` (pip
+  `firstbytefast-agents`), `typescript/` (npm `@firstbytefast/agents`), `go/`
+  (`github.com/telequick/agents`), `rust/` (crate `telequick-agents`; both still use the old name) — same
   wire protocol, same `serve(handler)` shape, each with an `examples/echo`.
-- **`pipecat-telequick`** — Pipecat `BaseTransport` on top of it.
+- **`firstbytefast-pipecat`** — Pipecat `BaseTransport` on top of it.
 
 Provisioning is one console flow: Agents → **External agent** mints the media
 credential and handle; route a number to the agent; run the starter.
 
 ## Tests
 
-- `packages/telequick-agents/python`: `python3 -m unittest discover -s tests` (no deps)
-- `packages/telequick-agents/typescript`: `npm run typecheck` (tsc strict)
-- `packages/telequick-agents/go`: `go vet ./... && go test ./...`
-- `packages/telequick-agents/rust`: `cargo test` (unit + doctest)
-- `packages/pipecat-telequick`: `docker build -f tests/Dockerfile …` runs a
+- The SDK tests live in [firstbytefast/agents](https://github.com/firstbytefast/agents).
+- `packages/firstbytefast-pipecat`: `docker build -f tests/Dockerfile …` runs a
   full Pipeline smoke against real `pipecat-ai`.
