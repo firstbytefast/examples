@@ -26,12 +26,20 @@ from pipecat.frames.frames import (
     OutputAudioRawFrame,
     StartFrame,
 )
+import pipecat.frames.frames as _pc_frames
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 from pipecat.transports.base_input import BaseInputTransport
 from pipecat.transports.base_output import BaseOutputTransport
 from pipecat.transports.base_transport import BaseTransport, TransportParams
 
 from firstbytefast_agents import Call
+
+# Optional frame classes resolved dynamically so telemetry forwarding works
+# across Pipecat minor versions without breaking older installs.
+_TRANSCRIPTION_FRAME = getattr(_pc_frames, "TranscriptionFrame", None)
+_TTS_TEXT_FRAME = getattr(_pc_frames, "TTSTextFrame", None)
+_FUNC_RESULT_FRAME = getattr(_pc_frames, "FunctionCallResultFrame", None)
+_METRICS_FRAME = getattr(_pc_frames, "MetricsFrame", None)
 
 
 class FirstByteFastInputTransport(BaseInputTransport):
@@ -110,10 +118,66 @@ class FirstByteFastOutputTransport(BaseOutputTransport):
 
     async def process_frame(self, frame: Frame, direction: FrameDirection):
         await super().process_frame(frame, direction)
-        if isinstance(frame, InterruptionFrame) and not self._call.ended:
+        if self._call.ended:
+            return
+        if isinstance(frame, InterruptionFrame):
             # Barge-in: drop audio already queued toward the caller so the
             # interrupted speech stops now, not after the buffer drains.
             await self._call.clear()
+            return
+        self._forward_telemetry(frame)
+
+    def _forward_telemetry(self, frame: Frame) -> None:
+        """Best-effort forwarding of Pipecat transcripts, tool calls, and metrics
+        to TeleQuick's existing mod_agenttransport control ops. Never raises."""
+        try:
+            if _TRANSCRIPTION_FRAME is not None and isinstance(frame, _TRANSCRIPTION_FRAME):
+                text = (getattr(frame, "text", None) or "").strip()
+                if text:
+                    self._call.send_transcript("user", text, True)
+            elif _TTS_TEXT_FRAME is not None and isinstance(frame, _TTS_TEXT_FRAME):
+                text = (getattr(frame, "text", None) or "").strip()
+                if text:
+                    self._call.send_transcript("assistant", text, True)
+            elif _FUNC_RESULT_FRAME is not None and isinstance(frame, _FUNC_RESULT_FRAME):
+                name = getattr(frame, "function_name", None) or ""
+                if name:
+                    args = getattr(frame, "arguments", None)
+                    res = getattr(frame, "result", None)
+                    self._call.send_tool_call(
+                        name,
+                        args=args if isinstance(args, dict) else ({"value": str(args)} if args is not None else None),
+                        result=res if isinstance(res, dict) else ({"value": str(res)} if res is not None else None),
+                    )
+            elif _METRICS_FRAME is not None and isinstance(frame, _METRICS_FRAME):
+                for d in getattr(frame, "data", None) or ():
+                    cls = type(d).__name__
+                    model = getattr(d, "model", None) or ""
+                    proc = getattr(d, "processor", None) or ""
+                    val = getattr(d, "value", None)
+                    if cls == "LLMUsageMetricsData" and val is not None:
+                        fields = {}
+                        for attr in (
+                            "prompt_tokens",
+                            "completion_tokens",
+                            "total_tokens",
+                            "cache_read_input_tokens",
+                            "cache_creation_input_tokens",
+                            "reasoning_tokens",
+                        ):
+                            v = getattr(val, attr, None)
+                            if v is not None:
+                                fields[attr] = int(v)
+                        if fields:
+                            self._call.send_usage("llm", fields, provider=proc, model=model)
+                    elif cls == "TTFBMetricsData" and isinstance(val, (int, float)):
+                        self._call.send_usage("ttfb", {"ttfb_ms": round(val * 1000, 1)}, provider=proc, model=model)
+                    elif cls == "ProcessingMetricsData" and isinstance(val, (int, float)):
+                        self._call.send_usage("processing", {"processing_ms": round(val * 1000, 1)}, provider=proc, model=model)
+                    elif cls == "TTSUsageMetricsData" and isinstance(val, (int, float)):
+                        self._call.send_usage("tts", {"characters": int(val)}, provider=proc, model=model)
+        except Exception as e:  # noqa: BLE001 — telemetry must never disrupt a call
+            logger.debug(f"{self} telemetry forward skipped: {e}")
 
     async def write_audio_frame(self, frame: OutputAudioRawFrame) -> bool:
         if self._call.ended:
